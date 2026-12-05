@@ -1,51 +1,36 @@
 class Solution {
     Boolean[][] dp;
     public boolean checkValidString(String s) {
-      //better solution
-      int n = s.length();
-        dp = new Boolean[n][n + 1];
+    //optimal solution
+    int minOpen = 0;
+        int maxOpen = 0;
 
-        return solve(s, 0, 0);
-    }
+        for (int i = 0; i < s.length(); i++) {
 
-    private boolean solve(String s, int index, int count) {
+            char ch = s.charAt(i);
 
-        if (count < 0) {
-            return false;
+            if (ch == '(') {
+                minOpen++;
+                maxOpen++;
+            } 
+            else if (ch == ')') {
+                minOpen--;
+                maxOpen--;
+            } 
+            else {
+                minOpen--;
+                maxOpen++;
+            }
+
+            if (maxOpen < 0) {
+                return false;
+            }
+
+            if (minOpen < 0) {
+                minOpen = 0;
+            }
         }
 
-        if (index == s.length()) {
-            return count == 0;
-        }
-
-        if (dp[index][count] != null) {
-            return dp[index][count];
-        }
-
-        char ch = s.charAt(index);
-
-        boolean result;
-
-        if (ch == '(') {
-            result = solve(s, index + 1, count + 1);
-        }
-
-        else if (ch == ')') {
-            result = solve(s, index + 1, count - 1);
-        }
-
-        else {
-            boolean open = solve(s, index + 1, count + 1);
-
-            boolean close = solve(s, index + 1, count - 1);
-
-            boolean empty = solve(s, index + 1, count);
-
-            result = open || close || empty;
-        }
-
-        dp[index][count] = result;
-
-        return result;
+        return minOpen == 0;
     }
 }
